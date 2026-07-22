@@ -67,17 +67,12 @@ function useRequestHandler<PreArgs extends ArgType, PostArgs extends ArgType>(
     const [isPending, startTransition] = useTransition();
     const { setError } = useError();
     const data: ParamTree = value ?? getValueFromPath(endpoint.data, fullpath);
-    const metadata: MetadataValue = getValueFromPath(endpoint.metadata, fullpath)
-        ?? {
-        value: data,
-        type: typeof data == "number" ? "int" : "str",
-        writeable: true
-    };
+    const metadata: MetadataValue | undefined = getValueFromPath(endpoint.metadata, fullpath);
 
-    const disable = disabled || isPending || endpoint.loading || !(metadata.writeable ?? true);
+    const disable = disabled || isPending || endpoint.loading || !(metadata?.writeable ?? true);
 
     const type: dataTypes = useMemo(() => {
-        if (isMetadataValue(metadata)) {
+        if (metadata && isMetadataValue(metadata)) {
             switch (metadata.type) {
                 case "int":
                 case "float":
@@ -147,7 +142,7 @@ function useRequestHandler<PreArgs extends ArgType, PostArgs extends ArgType>(
                 val = val ?? true;
         }
 
-        if (isMetadataValue(metadata)) {
+        if (metadata && isMetadataValue(metadata)) {
             if (metadata.allowed_values && !(metadata.allowed_values.includes(val))) {
                 throw Error(`Value ${val} not in allowed_values list: [${metadata.allowed_values.join(", ")}]`);
             }
